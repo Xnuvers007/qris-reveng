@@ -18,7 +18,7 @@ Aplikasi web dan REST API berbasis Python (**Flask**) untuk membongkar, memvalid
 - [2. Arsitektur & Alur Kerja](#2-arsitektur--alur-kerja)
 - [3. Struktur Direktori](#3-struktur-direktori)
 - [4. Menjalankan Secara Lokal](#4-menjalankan-secara-lokal)
-- [5. Panduan Upload ke GitHub & Deploy ke Vercel](#5-panduan-upload-ke-github--deploy-ke-vercel)
+- [5. Deploy ke Vercel](#5-deploy-ke-vercel)
 - [6. Dokumentasi REST API](#6-dokumentasi-rest-api)
 - [7. Lapisan Keamanan (Security Hardening)](#7-lapisan-keamanan-security-hardening)
 - [8. Batasan Teknis Standar QRIS](#8-batasan-teknis-standar-qris)
@@ -73,7 +73,7 @@ flowchart LR
 ## 3. Struktur Direktori
 
 ```text
-untukvercel/
+qris-reveng/
 ├── api/
 │   ├── index.py            # Entrypoint Flask (REST API, security headers, & fallback static lokal)
 │   └── qris_engine.py      # Engine parsing EMVCo MPM/CPM, NNS, Kode Pos, Decoder QR, & Anti-SSRF
@@ -97,12 +97,13 @@ untukvercel/
 
 ### Prasyarat
 - **Python 3.12** atau lebih baru
-- `pip`
+- **Git** & **pip**
 
-### Langkah Instalasi & Eksekusi
+### Langkah Download dari GitHub & Eksekusi
 ```bash
-# 1. Masuk ke folder aplikasi
-cd untukvercel
+# 1. Clone repository dari GitHub
+git clone https://github.com/Xnuvers007/qris-reveng.git
+cd qris-reveng
 
 # 2. (Disarankan) Buat & aktifkan virtual environment
 python -m venv .venv
@@ -119,27 +120,19 @@ python api/index.py
 ```
 Buka browser ke `http://127.0.0.1:5000`.
 
+> *(Alternatif tanpa Git: buka [https://github.com/Xnuvers007/qris-reveng](https://github.com/Xnuvers007/qris-reveng) &rarr; klik **Code** &rarr; **Download ZIP**, lalu ekstrak dan ikuti langkah 2–4 di dalam folder `qris-reveng`.)*
+
 ---
 
-## 5. Panduan Upload ke GitHub & Deploy ke Vercel
+## 5. Deploy ke Vercel
 
-### A. Push ke Repository GitHub Baru (Disarankan)
-1. Buat repository kosong baru di GitHub (tanpa mencentang *Add README* atau `.gitignore`).
-2. Jalankan perintah berikut dari dalam folder `untukvercel/`:
-   ```bash
-   git init -b main
-   git add .
-   git commit -m "Initial commit: QRIS Forensic Inspector & API"
-   git remote add origin https://github.com/USERNAME_ANDA/NAMA_REPO.git
-   git push -u origin main
-   ```
+[![Deploy with Vercel](https://vercel.com/button)](https://vercel.com/new/clone?repository-url=https%3A%2F%2Fgithub.com%2FXnuvers007%2Fqris-reveng)
 
-### B. Deploy ke Vercel
 1. Login ke [Dashboard Vercel](https://vercel.com) menggunakan akun GitHub Anda.
-2. Klik **Add New...** &rarr; **Project**, lalu pilih repository yang baru Anda push dan klik **Import**.
+2. Klik **Add New...** &rarr; **Project**, lalu import repository **`Xnuvers007/qris-reveng`** (atau klik tombol **Deploy with Vercel** di atas).
 3. Pastikan pengaturan proyek berikut sesuai:
    - **Framework Preset:** Otomatis (`Flask` atau `Other`)
-   - **Root Directory:** `./` *(jika Anda mem-push folder induk yang membungkus `untukvercel/`, klik **Edit** lalu arahkan ke `untukvercel`)*
+   - **Root Directory:** `./`
    - **Build Command & Output Directory:** Kosongkan / gunakan default *(jangan diisi `dist` atau `build`)*
 4. Klik **Deploy** dan tunggu proses instalasi `requirements.txt` selesai.
 
@@ -279,4 +272,5 @@ Hak Cipta &copy; 2026 **[Xnuvers007](https://github.com/Xnuvers007)**.
 8. **zxing-cpp — C++ / Python Multi-Format 1D/2D Barcode Image Processing Library:** [https://github.com/zxing-cpp/zxing-cpp](https://github.com/zxing-cpp/zxing-cpp)
 9. **Pillow (PIL Fork) Documentation:** [https://python-pillow.org](https://python-pillow.org)
 10. **HTTPX — Next-Generation HTTP Client for Python:** [https://www.python-httpx.org](https://www.python-httpx.org)
-11. **Creator & Maintainer GitHub Profile (Xnuvers007):** [https://github.com/Xnuvers007](https://github.com/Xnuvers007)
+11. **Repository Proyek Resmi (`qris-reveng`):** [https://github.com/Xnuvers007/qris-reveng](https://github.com/Xnuvers007/qris-reveng)
+12. **Creator & Maintainer GitHub Profile (Xnuvers007):** [https://github.com/Xnuvers007](https://github.com/Xnuvers007)
