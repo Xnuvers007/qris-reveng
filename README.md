@@ -8,6 +8,7 @@
 
 Aplikasi web dan REST API berbasis Python (**Flask**) untuk membongkar, memvalidasi, dan mengaudit struktur payload **QRIS (Quick Response Code Indonesian Standard)** mengacu pada spesifikasi **EMVCo MPM/CPM** serta pedoman teknis **Bank Indonesia / ASPI**. Dirancang siap *deploy* di **Vercel Serverless** dengan perlindungan keamanan menyeluruh dan antarmuka modern tanpa kerumitan.
 
+> **Live Demo & API:** [QRIS Forensic Inspector — Reverse Engineer & Anti-Fraud](https://qris-henna.vercel.app/)  
 > **Created by [Xnuvers007](https://github.com/Xnuvers007)**
 
 ---
@@ -81,17 +82,20 @@ qris-reveng/
 │   ├── docs.py             # Endpoint Vercel Serverless /api/docs
 │   └── qris_engine.py      # Engine parsing EMVCo MPM/CPM, NNS, Kode Pos, Decoder QR, & Anti-SSRF
 ├── public/
-│   ├── index.html          # Antarmuka web utama (UI & dokumentasi API ringkas)
+│   ├── index.html          # Antarmuka web utama (SEO lengkap & dokumentasi API ringkas)
 │   ├── styles.css          # Tema gelap modern & responsif
 │   ├── app.js              # Logika frontend aman XSS (DOM builder murni, tanpa inline script)
-│   └── favicon.svg         # Ikon SVG aplikasi
+│   ├── favicon.svg         # Ikon SVG aplikasi
+│   ├── og-image.png        # Gambar pratinjau Open Graph / sosial media (1200x630)
+│   ├── robots.txt          # Aturan indeks crawler mesin pencari
+│   └── sitemap.xml         # Peta situs XML untuk SEO
 ├── tests/
 │   └── test_qris_web.py    # Unit & integration test (parser, anti-FP, CPM, SSRF, upload, CSP)
 ├── .gitignore              # Pengecualian cache Python, venv, .env, & konfigurasi lokal Vercel
 ├── LICENSE                 # Lisensi MIT (Copyright 2026 Xnuvers007)
 ├── README.md               # Dokumentasi proyek, panduan deploy, dan daftar referensi
 ├── requirements.txt        # Dependensi Python (Flask, Pillow, httpx, zxing-cpp)
-└── vercel.json             # Konfigurasi routing rewrite /api/* & security headers Edge
+└── vercel.json             # Konfigurasi security headers Edge CDN
 ```
 
 ---
@@ -157,20 +161,20 @@ Semua endpoint mengembalikan format JSON dengan header CORS terbuka untuk `/api/
 
 **1. Upload File Gambar QRIS**
 ```bash
-curl -X POST https://DOMAIN-ANDA.vercel.app/api/analyze \
+curl -X POST https://qris-henna.vercel.app/api/analyze \
   -F "file=@qris-toko.png"
 ```
 
 **2. Analisa dari URL Gambar**
 ```bash
-curl -X POST https://DOMAIN-ANDA.vercel.app/api/analyze \
+curl -X POST https://qris-henna.vercel.app/api/analyze \
   -H "Content-Type: application/json" \
   -d '{"url": "https://contoh.com/gambar-qris.jpeg"}'
 ```
 
 **3. Analisa dari String Payload QRIS (`GET` atau `POST`)**
 ```bash
-curl -X POST https://DOMAIN-ANDA.vercel.app/api/analyze \
+curl -X POST https://qris-henna.vercel.app/api/analyze \
   -H "Content-Type: application/json" \
   -d '{"payload": "000201010211...6304B9ED"}'
 ```

@@ -62,6 +62,10 @@ class QrisWebAndSecurityTests(unittest.TestCase):
             self.assertIn('Created by', html)
             self.assertIn('Xnuvers007', html)
             self.assertIn('https://github.com/Xnuvers007', html)
+            self.assertIn('https://qris-henna.vercel.app/', html)
+            self.assertIn('application/ld+json', html)
+            self.assertIn('og:image', html)
+            self.assertNotIn('DOMAIN-ANDA.vercel.app', html)
             csp = html_res.headers.get('Content-Security-Policy', '')
             self.assertIn("script-src 'self'", csp)
             self.assertNotIn("'unsafe-inline'", csp)
@@ -71,6 +75,14 @@ class QrisWebAndSecurityTests(unittest.TestCase):
             self.assertEqual(js_res.status_code, 200)
         with self.client.get('/favicon.svg') as fav_res:
             self.assertEqual(fav_res.status_code, 200)
+        with self.client.get('/og-image.png') as og_res:
+            self.assertEqual(og_res.status_code, 200)
+        with self.client.get('/robots.txt') as rob_res:
+            self.assertEqual(rob_res.status_code, 200)
+            self.assertIn('Sitemap: https://qris-henna.vercel.app/sitemap.xml', rob_res.get_data(as_text=True))
+        with self.client.get('/sitemap.xml') as sm_res:
+            self.assertEqual(sm_res.status_code, 200)
+            self.assertIn('<loc>https://qris-henna.vercel.app/</loc>', sm_res.get_data(as_text=True))
 
     def test_real_shopeepay_qris_is_green_valid_no_truncation(self) -> None:
         res = self.client.post('/api/analyze', json={'payload': SHOPEE_REAL})

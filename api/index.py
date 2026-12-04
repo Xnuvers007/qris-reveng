@@ -109,6 +109,21 @@ def serve_favicon() -> Response:
     return send_from_directory(PUBLIC_DIR, 'favicon.svg', mimetype='image/svg+xml')
 
 
+@app.get('/og-image.png')
+def serve_og_image() -> Response:
+    return send_from_directory(PUBLIC_DIR, 'og-image.png', mimetype='image/png')
+
+
+@app.get('/robots.txt')
+def serve_robots() -> Response:
+    return send_from_directory(PUBLIC_DIR, 'robots.txt', mimetype='text/plain')
+
+
+@app.get('/sitemap.xml')
+def serve_sitemap() -> Response:
+    return send_from_directory(PUBLIC_DIR, 'sitemap.xml', mimetype='application/xml')
+
+
 @app.get('/api/health')
 def api_health() -> Response:
     return jsonify(
@@ -123,16 +138,19 @@ def api_health() -> Response:
 
 @app.get('/api/docs')
 def api_docs() -> Response:
+    base_url = request.url_root.rstrip('/')
     return jsonify(
         {
             'ok': True,
             'name': 'QRIS Reverse Engineer & Anti-Fraud API',
             'version': '2.0.0',
+            'baseUrl': base_url,
             'credit': CREDIT,
             'endpoints': [
                 {
                     'method': 'GET',
                     'path': '/api/analyze',
+                    'url': f'{base_url}/api/analyze',
                     'query': {
                         'payload': 'Raw EMVCo QRIS / CPM / URL string',
                         'url': 'Public HTTP/HTTPS image URL (.jpg, .png, .webp, etc.)',

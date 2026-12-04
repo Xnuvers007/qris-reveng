@@ -3,10 +3,66 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>QRIS Forensic Inspector — Reverse Engineer & Anti-Fraud</title>
-  <meta name="description" content="Bongkar identitas merchant, NMID, PJSP NNS 93600xxx, zona kode pos, validasi CRC16-CCITT, serta deteksi modus penipuan QRIS Indonesia." />
+  <title>QRIS Forensic Inspector — Reverse Engineer &amp; Anti-Fraud</title>
+  <meta name="description" content="Alat Web &amp; REST API Reverse Engineer QRIS Indonesia (BI / ASPI &amp; EMVCo MPM/CPM). Bongkar nama merchant, NMID PTEN, PJSP NNS 93600xxx, provinsi kode pos, validasi CRC16-CCITT, serta deteksi modus penipuan QRIS &amp; Quishing." />
+  <meta name="keywords" content="cek qris, reverse engineer qris, qris forensic inspector, decoder qris indonesia, cek nmid qris, cek penipuan qris, anti fraud qris, crc16 qris, emvco parser, pjps nns 93600, rest api qris" />
+  <meta name="author" content="Xnuvers007" />
+  <meta name="creator" content="Xnuvers007" />
+  <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1" />
+  <meta name="googlebot" content="index, follow" />
+  <meta name="theme-color" content="#080d1a" />
+  <meta name="color-scheme" content="dark" />
+  <meta name="application-name" content="QRIS Forensic Inspector" />
+  <meta name="apple-mobile-web-app-title" content="QRIS Forensic" />
+
+  <link rel="canonical" href="https://qris-henna.vercel.app/" />
   <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
   <link rel="stylesheet" href="/styles.css" />
+
+  <!-- Open Graph / Social Media -->
+  <meta property="og:type" content="website" />
+  <meta property="og:locale" content="id_ID" />
+  <meta property="og:site_name" content="QRIS Forensic Inspector" />
+  <meta property="og:title" content="QRIS Forensic Inspector — Reverse Engineer &amp; Anti-Fraud" />
+  <meta property="og:description" content="Cek keaslian &amp; bongkar data pemilik QRIS (Merchant, Kota &amp; Provinsi Kode Pos, NMID PTEN, PJSP NNS 93600xxx, Validasi CRC16, &amp; Deteksi Penipuan). Created by Xnuvers007." />
+  <meta property="og:url" content="https://qris-henna.vercel.app/" />
+  <meta property="og:image" content="https://qris-henna.vercel.app/og-image.png" />
+  <meta property="og:image:type" content="image/png" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta property="og:image:alt" content="QRIS Forensic Inspector — Reverse Engineer &amp; Anti-Fraud QRIS Indonesia" />
+
+  <!-- Twitter / X Card -->
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="QRIS Forensic Inspector — Reverse Engineer &amp; Anti-Fraud" />
+  <meta name="twitter:description" content="Bongkar isi payload QRIS (BI/ASPI &amp; EMVCo MPM/CPM), validasi CRC16, dan deteksi modus penipuan QRIS &amp; Quishing secara instan." />
+  <meta name="twitter:image" content="https://qris-henna.vercel.app/og-image.png" />
+
+  <!-- Structured Data (JSON-LD) -->
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "WebApplication",
+    "name": "QRIS Forensic Inspector — Reverse Engineer & Anti-Fraud",
+    "url": "https://qris-henna.vercel.app/",
+    "description": "Aplikasi web & REST API Python untuk membongkar, memvalidasi CRC16, memeriksa PJSP NNS & NMID PTEN, serta mendeteksi penipuan pada kode QRIS Indonesia.",
+    "applicationCategory": "SecurityApplication",
+    "operatingSystem": "All",
+    "inLanguage": "id-ID",
+    "isAccessibleForFree": true,
+    "offers": {
+      "@type": "Offer",
+      "price": "0",
+      "priceCurrency": "IDR"
+    },
+    "author": {
+      "@type": "Person",
+      "name": "Xnuvers007",
+      "url": "https://github.com/Xnuvers007"
+    },
+    "codeRepository": "https://github.com/Xnuvers007/qris-reveng"
+  }
+  </script>
 </head>
 <body>
   <div class="bg-glow" aria-hidden="true"></div>
@@ -132,7 +188,7 @@
             <span><strong>POST</strong> <code>/api/analyze</code> &mdash; Upload File</span>
             <button type="button" class="ghost-btn xs copy-cmd" data-target="cmd-upload">Salin</button>
           </div>
-          <pre id="cmd-upload">curl -X POST https://DOMAIN-ANDA.vercel.app/api/analyze \
+          <pre id="cmd-upload">curl -X POST https://qris-henna.vercel.app/api/analyze \
   -F "file=@qris.png"</pre>
         </div>
 
@@ -141,7 +197,7 @@
             <span><strong>POST</strong> <code>/api/analyze</code> &mdash; URL Gambar</span>
             <button type="button" class="ghost-btn xs copy-cmd" data-target="cmd-url">Salin</button>
           </div>
-          <pre id="cmd-url">curl -X POST https://DOMAIN-ANDA.vercel.app/api/analyze \
+          <pre id="cmd-url">curl -X POST https://qris-henna.vercel.app/api/analyze \
   -H "Content-Type: application/json" \
   -d '{"url":"https://contoh.com/qris.jpeg"}'</pre>
         </div>
@@ -151,7 +207,7 @@
             <span><strong>GET / POST</strong> <code>/api/analyze</code> &mdash; String Payload</span>
             <button type="button" class="ghost-btn xs copy-cmd" data-target="cmd-payload">Salin</button>
           </div>
-          <pre id="cmd-payload">curl -X POST https://DOMAIN-ANDA.vercel.app/api/analyze \
+          <pre id="cmd-payload">curl -X POST https://qris-henna.vercel.app/api/analyze \
   -H "Content-Type: application/json" \
   -d '{"payload":"000201010211...6304XXXX"}'</pre>
         </div>

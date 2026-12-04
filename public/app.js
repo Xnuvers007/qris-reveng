@@ -432,6 +432,18 @@
     payloadInput.focus();
   });
 
+  // Auto-detect current deployment origin for REST API curl snippets & canonical link
+  (function syncOriginUrls() {
+    const origin = window.location?.origin;
+    if (!origin || origin === 'null') return;
+    ['cmd-upload', 'cmd-url', 'cmd-payload'].forEach((id) => {
+      const node = document.getElementById(id);
+      if (node && node.textContent) {
+        node.textContent = node.textContent.replace(/https:\/\/qris-henna\.vercel\.app/g, origin);
+      }
+    });
+  })();
+
   document.querySelectorAll('.copy-cmd').forEach((btn) => {
     btn.addEventListener('click', async () => {
       const target = document.getElementById(btn.dataset.target);
@@ -466,11 +478,20 @@
     } else if (activeTab === 'url') {
       const u = urlInput.value.trim();
       if (!u) return showError('Masukkan URL gambar QRIS (http:// atau https://).');
-      fetchOpts = {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ url: u }),
-      };
+      // Auto-detect if user accidentally pasted raw EMVCo QRIS payload in URL tab
+      if (/^000201/.test(u)) {
+        fetchOpts = {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ payload: u }),
+        };
+      } else {
+        fetchOpts = {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ url: u }),
+        };
+      }
     } else {
       const p = payloadInput.value.trim();
       if (!p) return showError('Tempel string payload QRIS terlebih dahulu.');

@@ -1,0 +1,7 @@
+User-agent: *
+Allow: /
+Allow: /api/docs
+Disallow: /api/analyze
+Disallow: /api/health
+
+Sitemap: https://qris-henna.vercel.app/sitemap.xml
