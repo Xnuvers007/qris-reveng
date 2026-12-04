@@ -31,8 +31,9 @@ Aplikasi web dan REST API berbasis Python (**Flask**) untuk membongkar, memvalid
 
 ## 1. Fitur Utama
 
-### Tiga Mode Input Fleksibel
+### Empat Mode Input Fleksibel
 - **Upload Gambar QRIS:** Mendukung klik pilih file, *Drag & Drop*, serta paste screenshot langsung dari clipboard (`Ctrl+V`) untuk format `PNG`, `JPEG`, `WEBP`, `GIF`, dan `BMP` (maksimal 5 MB).
+- **Kamera Live & Foto Langsung (HP/Laptop):** Buka kamera langsung dari browser dengan *auto-scan* `BarcodeDetector` (saat didukung), tombol **Cekrek & Scan QRIS**, pemutar kamera depan/belakang, serta fallback kamera bawaan HP (`capture="environment"`).
 - **URL Gambar Langsung:** Mendukung pengambilan gambar jarak jauh via `http://` atau `https://` (misal `.png`, `.jpg`, `.jpeg`, `.webp`, atau tautan gambar CDN publik) dengan proteksi anti-SSRF.
 - **String Payload Mentah:** Tempel langsung string payload QRIS (`000201...`), payload Base64 mode pembeli (**EMVCo CPM**), maupun tautan QR non-pembayaran.
 

@@ -39,7 +39,7 @@ def _apply_security_headers(response: Response, *, force_api_cors: bool = False)
     response.headers.setdefault('X-Content-Type-Options', 'nosniff')
     response.headers.setdefault('X-Frame-Options', 'DENY')
     response.headers.setdefault('Referrer-Policy', 'no-referrer')
-    response.headers.setdefault('Permissions-Policy', 'camera=(), microphone=(), geolocation=()')
+    response.headers.setdefault('Permissions-Policy', 'camera=(self), microphone=(), geolocation=()')
     response.headers.setdefault('X-XSS-Protection', '0')
 
     if force_api_cors or request.path.startswith('/api/'):
@@ -51,8 +51,8 @@ def _apply_security_headers(response: Response, *, force_api_cors: bool = False)
         response.headers.setdefault(
             'Content-Security-Policy',
             "default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data: blob:; "
-            "connect-src 'self'; font-src 'self'; object-src 'none'; base-uri 'self'; "
-            "frame-ancestors 'none'; form-action 'self'",
+            "media-src 'self' blob:; connect-src 'self'; font-src 'self'; object-src 'none'; "
+            "base-uri 'self'; frame-ancestors 'none'; form-action 'self'",
         )
     return response
 

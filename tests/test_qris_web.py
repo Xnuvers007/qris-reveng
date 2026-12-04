@@ -69,6 +69,10 @@ class QrisWebAndSecurityTests(unittest.TestCase):
             csp = html_res.headers.get('Content-Security-Policy', '')
             self.assertIn("script-src 'self'", csp)
             self.assertNotIn("'unsafe-inline'", csp)
+            perm = html_res.headers.get('Permissions-Policy', '')
+            self.assertIn('camera=(self)', perm)
+            self.assertIn('capture-scan-btn', html)
+            self.assertIn('native-camera-input', html)
         with self.client.get('/styles.css') as css_res:
             self.assertEqual(css_res.status_code, 200)
         with self.client.get('/app.js') as js_res:
@@ -260,6 +264,64 @@ class QrisWebAndSecurityTests(unittest.TestCase):
             opt = analyze_c.options(path)
             self.assertEqual(opt.status_code, 204)
             self.assertEqual(opt.headers.get('Access-Control-Allow-Origin'), '*')
+
+    def test_fraud_report_contacts_for_dana_bri_and_orderkuota(self) -> None:
+        # 1. DANA QRIS (must include official web/email/call center & warn no WA CS)
+        dana_qris = sign_qris(
+            tlv('00', '01')
+            + tlv('01', '11')
+            + tlv('26', tlv('00', 'ID.DANA.WWW') + tlv('01', '936009153123456789') + tlv('03', 'UMI'))
+            + tlv('51', tlv('00', 'ID.CO.QRIS.WWW') + tlv('02', 'ID1026999888777') + tlv('03', 'UMI'))
+            + tlv('52', '5817')
+            + tlv('53', '360')
+            + tlv('58', 'ID')
+            + tlv('59', 'TOKO PENIPU TEST')
+            + tlv('60', 'JAKARTA')
+        )
+        dana_res = self.client.post('/api/analyze', json={'payload': dana_qris}).get_json()['result']
+        report = dana_res['fraudReport']
+        self.assertEqual(report['issuers'][0]['email'], 'help@dana.id')
+        self.assertEqual(report['issuers'][0]['callCenter'], '1500445')
+        self.assertEqual(report['issuers'][0]['website'], 'https://www.dana.id')
+        self.assertIsNone(report['issuers'][0]['whatsappUrl'])
+        self.assertIn('WhatsApp', report['issuers'][0]['note'])
+        self.assertIn('TOKO PENIPU TEST', report['draftText'])
+        self.assertIn('ID1026999888777', report['draftText'])
+        auth_webs = [a['website'] for a in report['authorities']]
+        self.assertIn('https://iasc.ojk.go.id', auth_webs)
+        self.assertIn('https://cekrekening.id', auth_webs)
+
+        # 2. BRI QRIS (must expose verified Sabrina WA + email callbri@bri.co.id)
+        bri_qris = sign_qris(
+            tlv('00', '01')
+            + tlv('01', '11')
+            + tlv('26', tlv('00', 'ID.CO.BRI.WWW') + tlv('01', '936000020123456789') + tlv('03', 'UKE'))
+            + tlv('51', tlv('00', 'ID.CO.QRIS.WWW') + tlv('02', 'ID1026111222333') + tlv('03', 'UKE'))
+            + tlv('52', '5411')
+            + tlv('53', '360')
+            + tlv('58', 'ID')
+            + tlv('59', 'WARUNG BRI')
+            + tlv('60', 'BANDUNG')
+        )
+        bri_report = self.client.post('/api/analyze', json={'payload': bri_qris}).get_json()['result']['fraudReport']
+        self.assertEqual(bri_report['issuers'][0]['email'], 'callbri@bri.co.id')
+        self.assertEqual(bri_report['issuers'][0]['whatsappUrl'], 'https://wa.me/628121214017')
+
+        # 3. OrderKuota GUID sharing NNS 93600815 resolves OrderKuota specifically
+        ok_qris = sign_qris(
+            tlv('00', '01')
+            + tlv('01', '11')
+            + tlv('26', tlv('00', 'COM.ORDERKUOTA.WWW') + tlv('01', '936008150098765432') + tlv('03', 'UMI'))
+            + tlv('51', tlv('00', 'ID.CO.QRIS.WWW') + tlv('02', 'ID1026444555666') + tlv('03', 'UMI'))
+            + tlv('52', '5816')
+            + tlv('53', '360')
+            + tlv('58', 'ID')
+            + tlv('59', 'OK STORE')
+            + tlv('60', 'SURABAYA')
+        )
+        ok_report = self.client.post('/api/analyze', json={'payload': ok_qris}).get_json()['result']['fraudReport']
+        self.assertEqual(ok_report['issuers'][0]['key'], 'orderkuota')
+        self.assertEqual(ok_report['issuers'][0]['email'], 'cs@orderkuota.com')
 
 
 if __name__ == '__main__':

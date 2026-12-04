@@ -100,6 +100,9 @@
         <button type="button" class="tab-btn is-active" data-tab="upload" role="tab" aria-selected="true">
           Upload Gambar
         </button>
+        <button type="button" class="tab-btn" data-tab="camera" role="tab" aria-selected="false">
+          Kamera
+        </button>
         <button type="button" class="tab-btn" data-tab="url" role="tab" aria-selected="false">
           URL Gambar
         </button>
@@ -125,6 +128,36 @@
               </div>
             </div>
           </label>
+        </div>
+
+        <div class="tab-panel" id="panel-camera">
+          <div class="camera-box">
+            <div id="camera-idle" class="camera-idle">
+              <div class="drop-icon" aria-hidden="true">QR</div>
+              <p class="drop-title">Arahkan kamera ke stiker/layar QRIS lalu cekrek &amp; scan otomatis</p>
+              <p class="drop-hint">Mendukung kamera live browser (belakang/depan) maupun aplikasi kamera bawaan HP.</p>
+              <div class="camera-actions">
+                <button type="button" id="start-cam-btn" class="primary-btn">Buka Kamera Live</button>
+                <label class="ghost-btn" for="native-camera-input">
+                  Foto Pakai Kamera HP
+                  <input id="native-camera-input" type="file" accept="image/*" capture="environment" hidden />
+                </label>
+              </div>
+            </div>
+
+            <div id="camera-live" class="camera-live hidden">
+              <div class="camera-viewport">
+                <video id="camera-video" autoplay playsinline muted></video>
+                <div class="camera-reticle" aria-hidden="true"></div>
+                <span id="camera-badge" class="camera-badge">Kamera aktif</span>
+              </div>
+              <div class="camera-controls">
+                <button type="button" id="capture-scan-btn" class="primary-btn">Cekrek &amp; Scan QRIS</button>
+                <button type="button" id="switch-cam-btn" class="ghost-btn small">Putar Kamera</button>
+                <button type="button" id="stop-cam-btn" class="ghost-btn small">Tutup</button>
+              </div>
+            </div>
+          </div>
         </div>
 
         <div class="tab-panel" id="panel-url">
