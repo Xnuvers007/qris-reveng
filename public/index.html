@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>QRIS Forensic Inspector — Reverse Engineer & Anti-Fraud</title>
+  <meta name="description" content="Bongkar identitas merchant, NMID, PJSP NNS 93600xxx, zona kode pos, validasi CRC16-CCITT, serta deteksi modus penipuan QRIS Indonesia." />
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+  <div class="bg-glow" aria-hidden="true"></div>
+
+  <header class="topbar">
+    <div class="container topbar-inner">
+      <div class="brand">
+        <span class="brand-badge" aria-hidden="true">QR</span>
+        <div>
+          <span class="brand-title">QRIS Forensic</span>
+          <span class="brand-sub">BI / ASPI &bull; EMVCo MPM / CPM Inspector</span>
+        </div>
+      </div>
+      <div class="topbar-actions">
+        <a class="pill-link" href="#api-docs">REST API</a>
+        <a class="author-pill" href="https://github.com/Xnuvers007" target="_blank" rel="noopener noreferrer">
+          Created by <strong>Xnuvers007</strong>
+        </a>
+      </div>
+    </div>
+  </header>
+
+  <main class="container main-wrap">
+    <section class="hero">
+      <div class="hero-tag">Anti-Fraud &amp; Reverse Engineer QRIS Indonesia</div>
+      <h1>Cek Keaslian &amp; Bongkar Data Pemilik QRIS</h1>
+      <p class="hero-desc">
+        Unggah gambar QRIS, masukkan URL gambar langsung, atau tempel string mentah <code>000201...</code> untuk melihat
+        Nama Merchant, Kota &amp; Provinsi Kode Pos, Skala Usaha, NMID PTEN, Penerbit PJSP (NNS), serta validasi checksum CRC16.
+      </p>
+    </section>
+
+    <section class="card input-card" aria-label="Input QRIS">
+      <div class="tabs" role="tablist">
+        <button type="button" class="tab-btn is-active" data-tab="upload" role="tab" aria-selected="true">
+          Upload Gambar
+        </button>
+        <button type="button" class="tab-btn" data-tab="url" role="tab" aria-selected="false">
+          URL Gambar
+        </button>
+        <button type="button" class="tab-btn" data-tab="text" role="tab" aria-selected="false">
+          String Payload
+        </button>
+      </div>
+
+      <form id="qris-form" novalidate>
+        <div class="tab-panel is-active" id="panel-upload">
+          <label class="dropzone" id="dropzone" for="file-input">
+            <input id="file-input" type="file" accept="image/png,image/jpeg,image/webp,image/gif,image/bmp,.png,.jpg,.jpeg,.webp,.gif,.bmp" hidden />
+            <div class="dropzone-empty" id="dropzone-empty">
+              <div class="drop-icon" aria-hidden="true">+</div>
+              <p class="drop-title">Tarik gambar ke sini, klik untuk pilih, atau tekan <kbd>Ctrl+V</kbd> paste</p>
+              <p class="drop-hint">Mendukung PNG, JPEG, WEBP, GIF, BMP &bull; Maksimal 5 MB</p>
+            </div>
+            <div class="dropzone-preview hidden" id="dropzone-preview">
+              <img id="preview-img" alt="Pratinjau gambar QRIS" />
+              <div class="preview-meta">
+                <span id="preview-name" class="preview-name"></span>
+                <button type="button" id="clear-file-btn" class="ghost-btn small">Ganti Gambar</button>
+              </div>
+            </div>
+          </label>
+        </div>
+
+        <div class="tab-panel" id="panel-url">
+          <label class="field-label" for="url-input">URL Gambar QRIS (HTTP / HTTPS)</label>
+          <div class="input-row">
+            <input
+              id="url-input"
+              type="url"
+              inputmode="url"
+              placeholder="https://contoh.com/qris-merchant.png"
+              autocomplete="off"
+              spellcheck="false"
+            />
+          </div>
+          <p class="field-hint">
+            Cocok untuk link langsung ke file gambar (<code>.png</code>, <code>.jpg</code>, <code>.jpeg</code>, <code>.webp</code>). Dilengkapi proteksi anti-SSRF &amp; batas ukuran 5 MB.
+          </p>
+        </div>
+
+        <div class="tab-panel" id="panel-text">
+          <div class="label-split">
+            <label class="field-label" for="payload-input">String QRIS Mentah / Base64 CPM / URL QR</label>
+            <button type="button" id="load-sample-btn" class="link-btn">Muat Contoh QRIS</button>
+          </div>
+          <textarea
+            id="payload-input"
+            rows="4"
+            placeholder="Tempel payload diawali 000201... atau string Base64 CPM..."
+            spellcheck="false"
+          ></textarea>
+          <p class="field-hint">
+            Mendukung payload EMVCo MPM standar BI, QRIS CPM (Mode Pembeli), serta pendeteksian tautan phishing (Quishing).
+          </p>
+        </div>
+
+        <div class="form-footer">
+          <button type="submit" id="submit-btn" class="primary-btn">
+            <span class="btn-label">Analisa QRIS Sekarang</span>
+          </button>
+          <span id="form-status" class="form-status" role="status" aria-live="polite"></span>
+        </div>
+      </form>
+    </section>
+
+    <section id="error-box" class="alert-box alert-danger hidden" role="alert"></section>
+
+    <section id="result-section" class="result-stack hidden" aria-live="polite"></section>
+
+    <section id="api-docs" class="card docs-card">
+      <div class="docs-head">
+        <div>
+          <h2>Dokumentasi REST API</h2>
+          <p class="field-hint">Integrasikan langsung ke bot WhatsApp, aplikasi kasir, atau sistem audit keamanan Anda.</p>
+        </div>
+        <a class="ghost-btn small" href="/api/docs" target="_blank" rel="noopener noreferrer">Lihat JSON Spec</a>
+      </div>
+
+      <div class="api-grid">
+        <div class="api-box">
+          <div class="api-box-head">
+            <span><strong>POST</strong> <code>/api/analyze</code> &mdash; Upload File</span>
+            <button type="button" class="ghost-btn xs copy-cmd" data-target="cmd-upload">Salin</button>
+          </div>
+          <pre id="cmd-upload">curl -X POST https://DOMAIN-ANDA.vercel.app/api/analyze \
+  -F "file=@qris.png"</pre>
+        </div>
+
+        <div class="api-box">
+          <div class="api-box-head">
+            <span><strong>POST</strong> <code>/api/analyze</code> &mdash; URL Gambar</span>
+            <button type="button" class="ghost-btn xs copy-cmd" data-target="cmd-url">Salin</button>
+          </div>
+          <pre id="cmd-url">curl -X POST https://DOMAIN-ANDA.vercel.app/api/analyze \
+  -H "Content-Type: application/json" \
+  -d '{"url":"https://contoh.com/qris.jpeg"}'</pre>
+        </div>
+
+        <div class="api-box">
+          <div class="api-box-head">
+            <span><strong>GET / POST</strong> <code>/api/analyze</code> &mdash; String Payload</span>
+            <button type="button" class="ghost-btn xs copy-cmd" data-target="cmd-payload">Salin</button>
+          </div>
+          <pre id="cmd-payload">curl -X POST https://DOMAIN-ANDA.vercel.app/api/analyze \
+  -H "Content-Type: application/json" \
+  -d '{"payload":"000201010211...6304XXXX"}'</pre>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="container footer-inner">
+      <p>
+        Created by
+        <a href="https://github.com/Xnuvers007" target="_blank" rel="noopener noreferrer">Xnuvers007</a>
+        &bull; <a href="https://github.com/Xnuvers007" target="_blank" rel="noopener noreferrer">github.com/Xnuvers007</a>
+      </p>
+      <p class="footer-note">
+        Catatan teknis: Standar QRIS hanya menyimpan identitas merchant (Nama, Kota/Kode Pos, NMID, PJSP NNS, &amp; tag transaksi), bukan NIK atau nomor rekening bank pribadi.
+      </p>
+    </div>
+  </footer>
+
+  <script src="/app.js" defer></script>
+</body>
+</html>
