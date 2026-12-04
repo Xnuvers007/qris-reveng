@@ -35,14 +35,14 @@ CREDIT = {
 }
 
 
-def _apply_security_headers(response: Response) -> Response:
+def _apply_security_headers(response: Response, *, force_api_cors: bool = False) -> Response:
     response.headers.setdefault('X-Content-Type-Options', 'nosniff')
     response.headers.setdefault('X-Frame-Options', 'DENY')
     response.headers.setdefault('Referrer-Policy', 'no-referrer')
     response.headers.setdefault('Permissions-Policy', 'camera=(), microphone=(), geolocation=()')
     response.headers.setdefault('X-XSS-Protection', '0')
 
-    if request.path.startswith('/api/'):
+    if force_api_cors or request.path.startswith('/api/'):
         response.headers['Access-Control-Allow-Origin'] = '*'
         response.headers['Access-Control-Allow-Methods'] = 'GET, POST, OPTIONS'
         response.headers['Access-Control-Allow-Headers'] = 'Content-Type, Accept'
@@ -57,14 +57,36 @@ def _apply_security_headers(response: Response) -> Response:
     return response
 
 
-@app.after_request
-def after_request_headers(response: Response) -> Response:
-    return _apply_security_headers(response)
+def _configure_flask_app(target_app: Flask, *, is_api_only: bool = False) -> Flask:
+    target_app.config['MAX_CONTENT_LENGTH'] = 6 * 1024 * 1024  # 6 MB multipart ceiling
+    target_app.config['JSON_SORT_KEYS'] = False
+
+    @target_app.before_request
+    def _handle_cors_preflight() -> tuple[str, int] | None:
+        if request.method == 'OPTIONS' and (is_api_only or request.path.startswith('/api/')):
+            return '', 204
+        return None
+
+    @target_app.after_request
+    def _after_request_headers(response: Response) -> Response:
+        return _apply_security_headers(response, force_api_cors=is_api_only)
+
+    @target_app.errorhandler(RequestEntityTooLarge)
+    def _handle_too_large(_err: RequestEntityTooLarge) -> tuple[Response, int]:
+        return jsonify({'ok': False, 'error': 'Ukuran upload melebihi batas maksimal 6 MB.', 'credit': CREDIT}), 413
+
+    @target_app.errorhandler(HTTPException)
+    def _handle_http_exception(err: HTTPException) -> tuple[Response, int]:
+        return jsonify({'ok': False, 'error': err.description or 'Permintaan tidak valid.', 'credit': CREDIT}), err.code or 400
+
+    @target_app.errorhandler(Exception)
+    def _handle_unexpected_error(_err: Exception) -> tuple[Response, int]:
+        return jsonify({'ok': False, 'error': 'Kesalahan internal server.', 'credit': CREDIT}), 500
+
+    return target_app
 
 
-@app.route('/api/<path:_subpath>', methods=['OPTIONS'])
-def api_options(_subpath: str) -> tuple[str, int]:
-    return '', 204
+_configure_flask_app(app, is_api_only=False)
 
 
 @app.get('/')
@@ -247,19 +269,13 @@ def api_analyze() -> tuple[Response, int] | Response:
         return jsonify({'ok': False, 'error': 'Terjadi kesalahan saat memproses permintaan.', 'credit': CREDIT}), 500
 
 
-@app.errorhandler(RequestEntityTooLarge)
-def handle_too_large(_err: RequestEntityTooLarge) -> tuple[Response, int]:
-    return jsonify({'ok': False, 'error': 'Ukuran upload melebihi batas maksimal 6 MB.', 'credit': CREDIT}), 413
-
-
-@app.errorhandler(HTTPException)
-def handle_http_exception(err: HTTPException) -> tuple[Response, int]:
-    return jsonify({'ok': False, 'error': err.description or 'Permintaan tidak valid.', 'credit': CREDIT}), err.code or 400
-
-
-@app.errorhandler(Exception)
-def handle_unexpected_error(_err: Exception) -> tuple[Response, int]:
-    return jsonify({'ok': False, 'error': 'Kesalahan internal server.', 'credit': CREDIT}), 500
+def create_route_app(target_path: str, view_func: Any, methods: list[str]) -> Flask:
+    """Create a dedicated Flask WSGI app for a single Vercel /api/* endpoint."""
+    route_app = Flask(f'vercel_{target_path.strip("/")}')
+    _configure_flask_app(route_app, is_api_only=True)
+    for rule in (target_path, f'{target_path}/', '/'):
+        route_app.add_url_rule(rule, view_func=view_func, methods=methods)
+    return route_app
 
 
 if __name__ == '__main__':

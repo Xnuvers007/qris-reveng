@@ -1172,7 +1172,10 @@ def _prepare_image_variants(image_bytes: bytes) -> list[tuple[str, Image.Image]]
     else:
         gray_scaled = gray
     thresh = gray_scaled.point(lambda p: 255 if p > 128 else 0)
-    return [('standard', std), ('enhanced', gray_scaled), ('threshold', thresh)]
+    cw, ch = std.size
+    crop_box = (int(cw * 0.12), int(ch * 0.12), int(cw * 0.88), int(ch * 0.88))
+    center_crop = ImageOps.expand(std.crop(crop_box), border=24, fill=(255, 255, 255))
+    return [('standard', std), ('enhanced', gray_scaled), ('threshold', thresh), ('center-crop', center_crop)]
 
 
 def decode_qr_from_bytes(image_bytes: bytes) -> tuple[str, str]:

@@ -75,7 +75,10 @@ flowchart LR
 ```text
 qris-reveng/
 ├── api/
-│   ├── index.py            # Entrypoint Flask (REST API, security headers, & fallback static lokal)
+│   ├── index.py            # Core Flask app & shared route factory (local + fallback)
+│   ├── analyze.py          # Endpoint Vercel Serverless /api/analyze
+│   ├── health.py           # Endpoint Vercel Serverless /api/health
+│   ├── docs.py             # Endpoint Vercel Serverless /api/docs
 │   └── qris_engine.py      # Engine parsing EMVCo MPM/CPM, NNS, Kode Pos, Decoder QR, & Anti-SSRF
 ├── public/
 │   ├── index.html          # Antarmuka web utama (UI & dokumentasi API ringkas)
